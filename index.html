@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EE Repository & Daily Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    <div class="bg-particles" id="particles"></div>
+
+    <main class="container">
+        <header class="header">
+            <div class="logo-area">
+                <div class="logo-icon">🌿</div>
+                <h1>Educación Emocional</h1>
+                <p>Repositorio Diario de Mensajes y Actividades</p>
+            </div>
+            <div class="instructor-badge">Instructora: Cecilia</div>
+        </header>
+
+        <section class="control-panel card">
+            <div class="section-title">
+                <span>🎯</span> Generar Entrega Diaria
+            </div>
+            <div class="button-group">
+                <button id="btnGenerate" class="btn-primary">
+                    <span class="icon">✨</span> Crear Mensaje de Hoy
+                </button>
+            </div>
+        </section>
+
+        <div id="outputArea" class="output-area" style="display: none;">
+            <article class="message-card card">
+                <div class="message-header">
+                    <div id="dayBadge" class="badge">HOY</div>
+                    <div class="audio-control">
+                        <button id="btnPlay" class="btn-audio" title="Escuchar pronunciación">
+                            <span class="audio-icon">🔊</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="messageContent" class="message-content">
+                    <!-- Dynamic content goes here -->
+                    <div class="greeting-block" id="greeting"></div>
+                    
+                    <div class="content-section">
+                        <h3 class="label">Reflexión TRECC / AA</h3>
+                        <p class="phrase" id="phrase"></p>
+                    </div>
+
+                    <div class="content-section">
+                        <h3 class="label">Pregunta para el Alma</h3>
+                        <p class="question" id="question"></p>
+                    </div>
+
+                    <div class="content-section">
+                        <h3 class="label">Pensamiento de Acción</h3>
+                        <p class="thought" id="thought"></p>
+                    </div>
+
+                    <div class="content-section bible-section">
+                        <h3 class="label">Biblia Latinoamericana</h3>
+                        <p class="bible-text" id="bibleText"></p>
+                        <span class="bible-ref" id="bibleRef"></span>
+                    </div>
+                </div>
+
+                <div class="action-footer">
+                    <button class="btn-action btn-whatsapp" id="btnWhatsApp">
+                        <span>📱</span> WhatsApp
+                    </button>
+                    <button class="btn-action btn-zoom" id="btnZoom">
+                        <span>💻</span> Zoom
+                    </button>
+                    <button class="btn-action btn-copy" id="btnCopy">
+                        <span>📋</span> Copiar Todo
+                    </button>
+                </div>
+            </article>
+        </div>
+
+        <footer class="main-footer">
+            <p>Fundamentos: Albert Ellis TRECC • AA • Casa Interior • Ecolingüística</p>
+        </footer>
+    </main>
+
+    <div id="toast" class="toast">¡Copiado con éxito!</div>
+
+    <script type="module" src="script.js"></script>
+</body>
+</html>
