@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EE Repository - Daily Delivery</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #0d9488;
+            --accent: #f59e0b;
+            --bg-warm: #fdf8f0;
+            --bg-cool: #f0f7f7;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.9);
+            --card-shadow: 0 8px 32px rgba(31, 38, 135, 0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #fef3c7 0%, var(--bg-warm) 30%, var(--bg-cool) 70%, #e0f2fe 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo-icon {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .instructor {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 15px;
+            background: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        /* Card Styles */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover { transform: translateY(-3px); }
+
+        .btn-generate {
+            width: 100%;
+            padding: 18px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(99, 102, 241, 0.35);
+        }
+
+        /* Message Display */
+        .message-area { display: none; animation: fadeInUp 0.5s ease-out; }
+        .message-area.visible { display: block; }
+
+        .message-card { position: relative; padding: 35px; }
+
+        .audio-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: 1px solid #eee;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .audio-btn:hover { background: #f8fafc; color: var(--primary); border-color: var(--primary); }
+
+        .greeting { font-size: 1.4rem; font-weight: 600; color: var(--primary); margin-bottom: 25px; }
+        
+        .block { margin-bottom: 20px; padding-left: 15px; border-left: 3px solid #e2e8f0; }
+        .label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .text { font-size: 1.15rem; font-weight: 500; }
+        .sub-text { font-size: 1rem; color: var(--text-muted); font-style: italic; }
+
+        .bible-box {
+            background: rgba(245, 158, 11, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 3px solid var(--accent);
+        }
+
+        /* Action Buttons */
+        .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 30px; }
+        .btn-act { padding: 12px; border: none; border-radius: 12px; font-family: inherit; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; }
+        .btn-wa { background: #dcfce7; color: #166534; }
+        .btn-zm { background: #e0f2fe; color: #0369a1; }
+        .btn-cp { background: #f1f5f9; color: #475569; }
+        .btn-act:hover { transform: translateY(-2px); filter: brightness(0.96); }
+
+        /* Animations */
+        @keyframes floating { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-main);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            transition: 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            z-index: 1000;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        @media (max-width: 500px) {
+            .actions { grid-template-columns: 1fr; }
+        }
+
+        /* NotebookLM Section */
+        .section-header {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin: 0 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nlm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .nlm-card {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid #e2e8f0;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: all 0.25s;
+            cursor: pointer;
+        }
+        .nlm-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border-color: var(--primary);
+        }
+        .nlm-icon { font-size: 1.6rem; }
+        .nlm-title { font-weight: 700; font-size: 0.9rem; color: var(--text-main); }
+        .nlm-sub { font-size: 0.75rem; color: var(--text-muted); line-height: 1.4; }
+        .nlm-badge {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: #ede9fe;
+            color: #6366f1;
+        }
+        .nlm-card.pending .nlm-badge { background: #fef3c7; color: #b45309; }
+        .creencias-ref {
+            margin-top: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        .creencias-toggle {
+            width: 100%;
+            padding: 12px 16px;
+            background: #f8fafc;
+            border: none;
+            text-align: left;
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .creencias-toggle:hover { background: #f1f5f9; }
+        .creencias-list { display: none; padding: 10px 16px 14px; }
+        .creencias-list.open { display: block; }
+        .creencia-item {
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.85rem;
+        }
+        .creencia-item:last-child { border-bottom: none; }
+        .creencia-num-badge {
+            display: inline-block;
+            background: #f59e0b;
+            color: white;
+            font-weight: 800;
+            font-size: 0.7rem;
+            padding: 1px 7px;
+            border-radius: 8px;
+            margin-right: 6px;
+        }
+        @media (max-width: 500px) {
+            .actions { grid-template-columns: 1fr; }
+            .nlm-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo-icon">🌿</div>
+            <h1>Educación Emocional</h1>
+            <div class="instructor">Instructora Cecilia</div>
+        </header>
+
+        <div class="card">
+            <button class="btn-generate" onclick="generate()">
+                <span>✨</span> Generar Entrega Diaria
+            </button>
+        </div>
+
+        <!-- NotebookLM Presentations -->
+        <div class="card">
+            <p class="section-header">🎙️ Presentaciones NotebookLM</p>
+            <div class="nlm-grid">
+                <a class="nlm-card" id="nlm1" href="#" target="_blank" onclick="openNLM(event,'nlm1')">
+                    <div class="nlm-icon">🧠</div>
+                    <div class="nlm-title">Creencias de Estado</div>
+                    <div class="nlm-sub">Emoción vs. Sentimiento · Modelo ABC</div>
+                    <span class="nlm-badge">▶ Abrir</span>
+                </a>
+                <a class="nlm-card" id="nlm2" href="#" target="_blank" onclick="openNLM(event,'nlm2')">
+                    <div class="nlm-icon">🛡️</div>
+                    <div class="nlm-title">Dinámicas de Rechazo</div>
+                    <div class="nlm-sub">16 conductas defensivas · Resignificación</div>
+                    <span class="nlm-badge">▶ Abrir</span>
+                </a>
+                <a class="nlm-card" id="nlm3" href="#" target="_blank" onclick="openNLM(event,'nlm3')">
+                    <div class="nlm-icon">📖</div>
+                    <div class="nlm-title">Ebook: Ansiedad</div>
+                    <div class="nlm-sub">Manual completo · Gestión emocional</div>
+                    <span class="nlm-badge">▶ Abrir</span>
+                </a>
+                <a class="nlm-card" id="nlm4" href="#" target="_blank" onclick="openNLM(event,'nlm4')">
+                    <div class="nlm-icon">⚠️</div>
+                    <div class="nlm-title">11 Creencias Irracionales</div>
+                    <div class="nlm-sub">Albert Ellis TRECC · Disputas racionales</div>
+                    <span class="nlm-badge">▶ Abrir</span>
+                </a>
+            </div>
+
+            <!-- Quick Reference: 11 Creencias -->
+            <div class="creencias-ref">
+                <button class="creencias-toggle" onclick="toggleCreencias(this)">
+                    <span>📋 Referencia rápida — 11 Creencias Irracionales (Ellis)</span>
+                    <span>▼</span>
+                </button>
+                <div class="creencias-list">
+                    <div class="creencia-item"><span class="creencia-num-badge">1</span>Necesito ser amado y aprobado por TODOS los significativos.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">2</span>Debo ser perfectamente competente y capaz de lograrlo todo.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">3</span>Ciertas personas son malas y deben ser castigadas.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">4</span>Es horrible que las cosas no salgan como yo quiero.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">5</span>La desgracia me es impuesta; no controlo mis emociones.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">6</span>Debo preocuparme constantemente por lo peligroso.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">7</span>Es más fácil evitar las dificultades que enfrentarlas.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">8</span>Necesito depender de alguien más fuerte que yo.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">9</span>Mi pasado me determina para siempre.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">10</span>Debo angustiarme por los problemas de los demás.</div>
+                    <div class="creencia-item"><span class="creencia-num-badge">11</span>Existe una solución perfecta y no encontrarla es catastrófico.</div>
+                </div>
+            </div>
+        </div>
+        <div id="output" class="message-area">
+            <div class="card message-card">
+                <button class="audio-btn" onclick="speak()" title="Escuchar pronunciación Americana">🔊</button>
+                <div id="msg-greeting" class="greeting"></div>
+                
+                <div class="block">
+                    <div class="label">Reflexión TRECC / AA</div>
+                    <div id="msg-phrase" class="text"></div>
+                </div>
+
+                <div id="creencia-block" class="block" style="border-left-color: #f59e0b; display:none;">
+                    <div class="label" style="color:#b45309">⚠️ Creencia Irracional #<span id="creencia-num"></span> de Ellis</div>
+                    <div id="msg-creencia" class="text" style="color:#92400e; font-style:italic;"></div>
+                    <div style="margin-top:8px; font-size:0.85rem; color:#6b7280;">👉 Alternativa racional:</div>
+                    <div id="msg-disputa" class="text" style="color: var(--secondary); font-size:1rem; margin-top:4px;"></div>
+                </div>
+
+                <div class="block">
+                    <div class="label">Pregunta</div>
+                    <div id="msg-question" class="sub-text"></div>
+                </div>
+
+                <div class="block">
+                    <div class="label">Acción / Pensamiento</div>
+                    <div id="msg-thought" class="text" style="color: var(--secondary)"></div>
+                </div>
+
+                <div class="bible-box">
+                    <div class="label">Biblia Latinoamericana</div>
+                    <div id="msg-bible-text" class="text" style="font-size: 1rem;"></div>
+                    <div id="msg-bible-ref" class="label" style="margin-top: 5px; color: var(--accent); font-weight: 700;"></div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn-act btn-wa" onclick="shareWA()">📱 WhatsApp</button>
+                    <button class="btn-act btn-zm" onclick="copyZM()">💻 Zoom</button>
+                    <button class="btn-act btn-cp" onclick="copyAll()">📋 Copiar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">¡Copiado con éxito!</div>
+
+    <script>
+        const data = {
+            greetings: {
+                morn: ["¡Buen día! ☀️ Empecemos hoy identificando nuestras creencias.", "¡Hola! 🌅 Que tu autodiálogo sea amable hoy.", "¡Buen lunes! 📘 Una nueva oportunidad para resignificar tu historia."],
+                aft: ["¡Buenas tardes! 🌤️ ¿Qué 'ruidos' estás escuchando hoy?", "¡Hola! 🌿 Momento para diferenciar emoción de sentimiento."],
+                eve: ["¡Buenas noches! 🌙 Aceptación incondicional antes de dormir.", "¡Hola! ✨ Gratitud por lo aprendido sobre nosotros mismos."]
+            },
+            content: [
+                { p: "Las emociones no surgen de los hechos, sino de cómo los interpretamos.", q: "¿Qué estás pensando sobre lo que te ocurrió hoy?", t: "A (Hecho) + B (Creencia) = C (Sentimiento). ¡Tú controlas el B!" },
+                { p: "El error común es esperar que el mundo cambie para sentirnos bien.", q: "¿Estás esperando un cambio externo o interno?", t: "La estabilidad emocional depende de tu interpretación, no de la realidad." },
+                { p: "A veces decimos 'me siento solo' cuando en realidad 'creemos que estamos solos'.", q: "¿Es una emoción de tristeza o es una creencia de soledad?", t: "Identifica la creencia detrás del sentimiento para resolverlo." },
+                { p: "La culpa es enojo contra uno mismo por creer que 'debimos' actuar distinto.", q: "¿Te estás juzgando por un 'debería' inflexible?", t: "Acepta que eres un ser humano falible. El autodialogo es clave." },
+                { p: "El perfeccionismo es el miedo a no ser amado si cometemos errores.", q: "¿Estás buscando la excelencia o huyendo del rechazo?", t: "No necesitas ser perfecto para tener valor. Eres valioso por ser tú." },
+                { p: "La agresividad suele ser una defensa ante la percepción de injusticia.", q: "¿Te sientes atacado o estás proyectando tu inseguridad?", t: "La confianza es el diseño de Dios; el temor es protección primitiva." },
+                { p: "Diferencia emoción de sentimiento: La emoción es biológica, el sentimiento es interpretación.", q: "¿Qué estás sintiendo físicamente ahora mismo?", t: "Ponle nombre a la emoción básica para que no se vuelva crónica." }
+            ],
+            creencias_irracionales: [
+                { n:1,  c: "Necesito ser amado y aprobado por TODAS las personas significativas de mi entorno.",                  d: "Prefiero ser amado, pero puedo valerme solo sin aprobación total. Mi valor no depende de otros.",       q: "¿Estás actuando para ser aprobado o para ser auténtico?",                     t: "Tu valor es incondicional e independiente de la aprobación ajena." },
+                { n:2,  c: "Para ser valioso debo ser perfectamente competente, suficiente y capaz de lograr todo.",              d: "Puedo esforzarme sin la exigencia del éxito total. El error forma parte del aprendizaje.",           q: "¿Te permites el derecho a equivocarte hoy?",                                  t: "El esfuerzo corona el éxito — no la perfección, sino la constancia." },
+                { n:3,  c: "Ciertas personas son malas e indudablemente deben ser castigadas por sus actos.",                    d: "Las personas actúan mal por ignorancia o perturbación, no por maldad esencial.",                    q: "¿Puedes separar la conducta de la persona?",                                  t: "Juzga los actos, comprende a la persona. Eso es libertad emocional." },
+                { n:4,  c: "Es horrible y catastrófico que las cosas no salgan como yo quiero.",                                 d: "Es frustrante, sí, pero no catastrófico. Puedo tolerar la frustración y seguir adelante.",          q: "En una escala del 1 al 10, ¿cuán catastrófico es realmente esto?",            t: "Mal o bien hago zanjas. — Lo que resisto persiste; lo que acepto, cambia." },
+                { n:5,  c: "La desgracia me es impuesta desde afuera; no tengo ningún control sobre mis emociones.",             d: "Influye el entorno, pero yo elijo cómo interpretarlo. Tengo poder sobre mi B del modelo ABC.",      q: "¿Qué parte de esta situación SÍ puedes controlar?",                          t: "Elige tu respuesta. Entre el estímulo y la respuesta, está tu libertad." },
+                { n:6,  c: "Si algo es peligroso o amenazante, debo preocuparme constantemente y pensar siempre en eso.",       d: "La preocupación excesiva empeora las situaciones. La preparación es mejor que el miedo.",          q: "¿Tu preocupación de hoy te protege o te paraliza?",                          t: "No mires atrás ni temas adelante. Vive y actúa en el AHORA." },
+                { n:7,  c: "Es más fácil evitar las dificultades y responsabilidades de la vida que hacerles frente.",           d: "Evitar crea más malestar a largo plazo. Enfrentar construye autoconfianza.",                        q: "¿Qué estás evitando hoy que sabes que deberías afrontar?",                    t: "El que vacila no triunfa. — Cada paso pequeño es una victoria." },
+                { n:8,  c: "Necesito depender de alguien más fuerte que yo y no puedo tomar mis propias decisiones.",            d: "Puedo apoyarme en otros, pero soy capaz de pensar y decidir por mí mismo.",                        q: "¿Estás delegando tu poder personal por miedo a equivocarte?",                 t: "La interdependencia es sana; la dependencia paraliza. Confía en tu criterio." },
+                { n:9,  c: "Mi pasado me determina y si algo me afectó antes, siempre me afectará.",                            d: "El pasado influyó, pero no soy prisionero de él. Puedo resignificarlo y crecer.",                   q: "¿Estás viviendo desde tu historia o desde tus posibilidades?",               t: "Resignifica el pasado. Ver las cosas como Dios las ve te libera." },
+                { n:10, c: "Debo angustiarme mucho por los problemas de los demás y sentirme responsable de su bienestar.",     d: "Puedo acompañar sin cargar con el dolor ajeno. El servicio sano tiene límites.",                   q: "¿Estás ayudando desde el amor o desde la culpa?",                            t: "Cuida tu Casa Interior primero. Solo desde la plenitud puedes dar." },
+                { n:11, c: "Existe una solución perfecta para cada problema y si no la encuentro, será catastrófico.",          d: "No existe la solución perfecta. Puedo tomar decisiones suficientemente buenas y avanzar.",         q: "¿Estás esperando la solución perfecta o estás dispuesto a avanzar con lo que tienes?", t: "La acción imperfecta supera siempre a la perfecta inacción." }
+            ],
+            bible: [
+                { r: "Salmo 23:1", t: "El Señor es mi pastor, nada me falta." },
+                { r: "Filipenses 4:13", t: "Todo lo puedo en Aquél que me fortalece." },
+                { r: "Juan 8:32", t: "Y conocerán la verdad, y la verdad los hará libres." },
+                { r: "Romanos 12:2", t: "No se amolden al mundo actual, sino sean transformados mediante la renovación de su mente." },
+                { r: "Mateo 6:34", t: "No se angustien por el mañana; el mañana se angustiará por sí mismo." }
+            ],
+            thoughts: [
+                "Mal o bien hago zanjas. — No te detengas, el progreso es progreso.",
+                "El esfuerzo corona el éxito. — La persistencia en la salud mental da sus frutos.",
+                "No mires atrás. — Resignifica el pasado y vive el presente.",
+                "Ver las cosas como Dios las ve. — Amplía tu perspectiva más allá de tu dolor.",
+                "La acción imperfecta supera siempre a la perfecta inacción."
+            ]
+        };
+
+        let current = null;
+        let lastCreenciaIdx = -1;
+
+        function generate() {
+            const h = new Date().getHours();
+            let g = data.greetings.morn;
+            if (h >= 13 && h < 19) g = data.greetings.aft;
+            else if (h >= 19 || h < 5) g = data.greetings.eve;
+
+            const main = data.content[Math.floor(Math.random() * data.content.length)];
+            const bib = data.bible[Math.floor(Math.random() * data.bible.length)];
+            const th = data.thoughts[Math.floor(Math.random() * data.thoughts.length)];
+
+            // Pick a different irrational belief each time
+            let ciIdx;
+            do { ciIdx = Math.floor(Math.random() * data.creencias_irracionales.length); }
+            while (ciIdx === lastCreenciaIdx && data.creencias_irracionales.length > 1);
+            lastCreenciaIdx = ciIdx;
+            const ci = data.creencias_irracionales[ciIdx];
+
+            current = {
+                greet: g[Math.floor(Math.random() * g.length)],
+                phrase: main.p,
+                quest: ci.q,
+                thought: ci.t,
+                bText: bib.t,
+                bRef: bib.r,
+                creencia: ci.c,
+                disputa: ci.d,
+                creenciaNum: ci.n
+            };
+
+            document.getElementById('msg-greeting').innerText = current.greet;
+            document.getElementById('msg-phrase').innerText = current.phrase;
+            document.getElementById('msg-question').innerText = current.quest;
+            document.getElementById('msg-thought').innerText = current.thought;
+            document.getElementById('msg-bible-text').innerText = current.bText;
+            document.getElementById('msg-bible-ref').innerText = current.bRef;
+
+            // Show the irrational belief block
+            document.getElementById('creencia-block').style.display = 'block';
+            document.getElementById('creencia-num').innerText = current.creenciaNum;
+            document.getElementById('msg-creencia').innerText = '"' + current.creencia + '"';
+            document.getElementById('msg-disputa').innerText = current.disputa;
+
+            document.getElementById('output').classList.add('visible');
+        }
+
+        function speak() {
+            if (!current) return;
+            window.speechSynthesis.cancel();
+            const ut = new SpeechSynthesisUtterance(`${current.phrase}. ${current.quest}. ${current.thought}`);
+            const v = window.speechSynthesis.getVoices().find(v => v.lang.includes('en-US')) || window.speechSynthesis.getVoices()[0];
+            if (v) ut.voice = v;
+            window.speechSynthesis.speak(ut);
+        }
+
+        function shareWA() {
+            if (!current) return;
+            const text =
+                `*${current.greet}* 🌿\n\n` +
+                `*REFLEXIÓN:*\n"${current.phrase}"\n\n` +
+                `*⚠️ CREENCIA IRRACIONAL #${current.creenciaNum} (Albert Ellis):*\n_"${current.creencia}"_\n\n` +
+                `*✅ ALTERNATIVA RACIONAL:*\n${current.disputa}\n\n` +
+                `*PREGUNTA:*\n_${current.quest}_\n\n` +
+                `*ACCIÓN:*\n${current.thought}\n\n` +
+                `*BÍBLIA:*\n"${current.bText}" (${current.bRef})\n\n` +
+                `_Instructora Cecilia_ ✋🏽🩵`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function copyZM() {
+            const text =
+                `MENSAJE DEL DÍA\n\n` +
+                `${current.greet}\n\n` +
+                `FRASE: ${current.phrase}\n\n` +
+                `CREENCIA IRRACIONAL #${current.creenciaNum}: ${current.creencia}\n` +
+                `ALTERNATIVA RACIONAL: ${current.disputa}\n\n` +
+                `PREGUNTA: ${current.quest}\n` +
+                `PENSAMIENTO: ${current.thought}\n\n` +
+                `BIBLIA: ${current.bText} (${current.bRef})`;
+            copy(text, "¡Copiado para Zoom!");
+        }
+
+        function copyAll() {
+            const text =
+                `${current.greet}\n\n` +
+                `${current.phrase}\n\n` +
+                `CREENCIA IRRACIONAL #${current.creenciaNum}: ${current.creencia}\n` +
+                `ALTERNATIVA: ${current.disputa}\n\n` +
+                `${current.quest}\n${current.thought}\n\n` +
+                `${current.bText} (${current.bRef})`;
+            copy(text, "¡Copiado al portapapeles!");
+        }
+
+        function copy(t, m) {
+            navigator.clipboard.writeText(t).then(() => {
+                const toast = document.getElementById('toast');
+                toast.innerText = m;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2500);
+            });
+        }
+
+        // ---- NotebookLM link management ----
+        const NLM_KEYS = { nlm1: 'nlm_creencias', nlm2: 'nlm_rechazo', nlm3: 'nlm_ebook', nlm4: 'nlm_11creencias' };
+        const NLM_NAMES = { nlm1: 'Creencias de Estado', nlm2: 'Dinámicas de Rechazo', nlm3: 'Ebook: Ansiedad', nlm4: '11 Creencias Irracionales' };
+
+        // Load saved URLs on startup
+        (function loadNLMUrls() {
+            Object.keys(NLM_KEYS).forEach(id => {
+                const saved = localStorage.getItem(NLM_KEYS[id]);
+                const card = document.getElementById(id);
+                if (saved) {
+                    card.href = saved;
+                    card.querySelector('.nlm-badge').textContent = '▶ Abrir';
+                    card.classList.remove('pending');
+                } else {
+                    card.classList.add('pending');
+                    card.querySelector('.nlm-badge').textContent = '+ Agregar link';
+                }
+            });
+        })();
+
+        function openNLM(e, id) {
+            e.preventDefault();
+            const saved = localStorage.getItem(NLM_KEYS[id]);
+            if (saved) {
+                window.open(saved, '_blank');
+            } else {
+                const url = prompt(`Pegar el link de NotebookLM para "${NLM_NAMES[id]}":`);
+                if (url && url.startsWith('http')) {
+                    localStorage.setItem(NLM_KEYS[id], url);
+                    const card = document.getElementById(id);
+                    card.href = url;
+                    card.classList.remove('pending');
+                    card.querySelector('.nlm-badge').textContent = '▶ Abrir';
+                    window.open(url, '_blank');
+                }
+            }
+        }
+
+        function toggleCreencias(btn) {
+            const list = btn.nextElementSibling;
+            const arrow = btn.querySelector('span:last-child');
+            list.classList.toggle('open');
+            arrow.textContent = list.classList.contains('open') ? '▲' : '▼';
+        }
+    </script>
+</body>
+</html>
